@@ -4,7 +4,7 @@
 #include <stdlib.h>
 #include <time.h>
 
-#include "hashmap.h"
+#include "hm.h"
 
 typedef struct hm_bucket_t
 {
