@@ -1,8 +1,6 @@
 #pragma once
 
-#include <stdio.h>
 #include <stddef.h>
-#include <stdlib.h>
 
 /*
     struct bucket
@@ -20,6 +18,13 @@
     }
 */
 
+#include <stdio.h>
+#include <stdlib.h>
+#define MALLOC(size) malloc(size)
+#define CALLOC(nmemb, size) calloc(nmemb, size)
+#define FREE(ptr) free(ptr)
+#define PRINTF(fmt, ...) printf(fmt, __VA_ARGS__)
+
 #define DEFAULT_HM_CAPAPCITY 16
 
 #define hm_init(_HM, _Bucket_T)                                                           \
@@ -27,12 +32,12 @@
     {                                                                                     \
         (_HM)->cap = DEFAULT_HM_CAPAPCITY;                                                \
         (_HM)->len = 0;                                                                   \
-        (_HM)->buckets = (_Bucket_T **)calloc(DEFAULT_HM_CAPAPCITY, sizeof(_Bucket_T *)); \
+        (_HM)->buckets = (_Bucket_T **)CALLOC(DEFAULT_HM_CAPAPCITY, sizeof(_Bucket_T *)); \
     } while (0);
 
 #define hm_create_bucket(_K, _V, _KH, _Bucket_T)       \
     ({                                                 \
-        _Bucket_T *bucket = malloc(sizeof(_Bucket_T)); \
+        _Bucket_T *bucket = MALLOC(sizeof(_Bucket_T)); \
         if (!bucket)                                   \
             NULL;                                      \
         bucket->key = (_K);                            \
@@ -56,7 +61,7 @@
                     (_HM)->buckets[hash] = curr->next;   \
                 else                                     \
                     prev->next = curr->next;             \
-                free(curr);                              \
+                FREE(curr);                              \
                 (_HM)->len--;                            \
                 break;                                   \
             }                                            \
@@ -84,11 +89,11 @@
             while (bucket)                      \
             {                                   \
                 _Bucket_T *next = bucket->next; \
-                free(bucket);                   \
+                FREE(bucket);                   \
                 bucket = next;                  \
             }                                   \
         }                                       \
-        free((_HM)->buckets);                   \
+        FREE((_HM)->buckets);                   \
         (_HM)->buckets = NULL;                  \
         (_HM)->cap = 0;                         \
         (_HM)->len = 0;                         \
@@ -109,7 +114,7 @@
         _Bucket_T **old_buckets = (_HM)->buckets;                                  \
         (_HM)->cap *= 2;                                                           \
         (_HM)->len = 0;                                                            \
-        (_HM)->buckets = calloc((_HM)->cap, sizeof(_Bucket_T *));                  \
+        (_HM)->buckets = CALLOC((_HM)->cap, sizeof(_Bucket_T *));                  \
         for (size_t i = 0; i < old_cap; i++)                                       \
         {                                                                          \
             _Bucket_T *bucket = old_buckets[i];                                    \
@@ -120,7 +125,7 @@
                 bucket = next;                                                     \
             }                                                                      \
         }                                                                          \
-        free(old_buckets);                                                         \
+        FREE(old_buckets);                                                         \
     } while (0);
 
 #define hm_insert(_HM, _K, _V, _Hash_FN, _Bucket_T)                            \
@@ -140,7 +145,7 @@
         _Bucket_T *bucket = _Bucket;                                                 \
         while (bucket)                                                               \
         {                                                                            \
-            printf(_Key_Fmt_Spec ": " _Val_Fmt_Spec "\n", bucket->key, bucket->val); \
+            PRINTF(_Key_Fmt_Spec ": " _Val_Fmt_Spec "\n", bucket->key, bucket->val); \
             bucket = bucket->next;                                                   \
         }                                                                            \
     } while (0)
